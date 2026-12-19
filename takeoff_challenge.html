@@ -37,22 +37,25 @@
 }
 table, td, th, a, p {font-size: 10pt; padding: 4pt;}
 tr { background-color: aliceblue;} tr:not(:first-child):hover {background-color: skyblue;}
+td { margin-left: 5px; vertical-align: middle; /* Ensures alignment with the adjacent text */
+}
 .new{background-color: cornsilk;} a:link {color: darkred; text-decoration: none;}
 </style></head>
     <body onload="create_rank_table()">
 <h1>DCZO Takeoff Challenge</h1>
     <div class="img-overlay-wrap">
         <svg id="map_svg"></svg>
-        <img src="zurich_map.png" alt="openstreet_maps" />
+        <img src="zurich_map40.png" alt="openstreet_maps" />
     </div>
     <h3 id="takeoff_info">Startplätze</h3> <span id="program_info">mein log</span>
+    <input type="text" id="search_string" onkeyup="pilot_search()" placeholder="Suche Piloten/Pilotin">
     <button onclick="show_takeoffs()">Zeige Startplätze</button>
 
 <a>Stand: 11. Oktober 2026</a>
 <table id="ranking"></table>
 <script>
-const takeoffs = 'Alp-Scheidegg,419,106,Galgenen,356,292,Hüsliberg,539,251,Altwies,533,224,Hörnli,418,24,Bachtel,366,122,';
-const flights_str = '3.10.2026,Madonna,Alp-Scheidegg,450,5.10.2026,Cindy Lauper,Galgenen,620,12.10.2026,Madonna,Alp-Scheidegg,450,14.10.2026,Cindy Lauper,Bachtel,360,14.10.2026,Alphaville,Hörnli,1380,19.10.2026,Madonna,Galgenen,380,3.10.2026,Madonna,Alp-Scheidegg,450,3.10.2026,Madonna,Hörnli,450,14.10.2026,Cindy Lauper,Bachtel,360,10.10.2026,Pipi Pollina,Alp-Scheidegg,406,12.10.2026,Alphaville,Bachtel,340,3.10.2026,Alphaville,Alp-Scheidegg,450,5.10.2026,Alphaville,Hüsliberg,620,12.10.2026,Madonna,Altwies,450,14.10.2026,Cindy Lauper,Bachtel,360,14.10.2026,Alphaville,Hörnli,380,19.10.2026,Madonna,Galgenen,380,3.10.2026,Madonna,Alp-Scheidegg,450,3.10.2026,Alphaville,Hörnli,450,14.10.2026,Cindy Lauper,Bachtel,360,10.10.2026,Pipi Pollina,Alp-Scheidegg,406,12.10.2026,Alphaville,Bachtel,340';
+const takeoffs = 'Alp-Scheidegg,47.30527,8.9434,Galgenen,47.15643,8.8735,Hüsliberg,47.1897,9.075,Altwies,47.2108,9.068,Hörnli,47.375459,8.942,Bachtel,47.29302,8.884764,Tritt,47.10177,8.7426,Hummel,47.098147,8.7734,Schönboden,47.17181,8.79725,Durschlegi,47.14653,9.1189,Weisstannen,46.989997,9.343655, AK,47.184082,8.977019';
+const flights_str = '3.10.2026,Madonna,Alp-Scheidegg,450,5.10.2026,Cindy Lauper,Galgenen,620,12.10.2026,Madonna,Alp-Scheidegg,450,14.10.2026,Cindy Lauper,Bachtel,360,14.10.2026,Alphaville,Hörnli,1380,19.10.2026,Madonna,Galgenen,380,3.10.2026,Madonna,Alp-Scheidegg,450,3.10.2026,Madonna,Hörnli,450,14.10.2026,Cindy Lauper,Bachtel,360,10.10.2026,Pipi Pollina,Alp-Scheidegg,406,12.10.2026,Alphaville,Bachtel,340,3.10.2026,Alphaville,Alp-Scheidegg,450,5.10.2026,Alphaville,Hüsliberg,620,12.10.2026,Madonna,Altwies,450,14.10.2026,Cindy Lauper,Bachtel,360,14.10.2026,Alphaville,Hörnli,380,19.10.2026,Madonna,Galgenen,380,3.10.2026,Madonna,Alp-Scheidegg,450,3.10.2026,Alphaville,Hörnli,450,14.10.2026,Cindy Lauper,Bachtel,360,10.10.2026,Pipi Pollina,Alp-Scheidegg,406,12.10.2026,Alphaville,Bachtel,340,';
 flights = flights_str.split(',');
 let temp_pilots = [];
 let i = 0;
@@ -64,6 +67,7 @@ const pilots = [...new Set(temp_pilots)];
 let vertical_meters = [];
 let personal_start_grids = [];
 let personal_unique_grids = [];
+let to_array = [];
 let j = 0;
 for (pilot of pilots) {
     let i = 0;
@@ -88,8 +92,8 @@ function show_takeoffs(){
     let i = 0;
     svg_to = '<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">';
     do {
-    x = parseInt(to_array[i + 1]); xt = x + 15;
-    y = parseInt(to_array[i + 2]); yt = y + 5
+    y = get_lat(parseFloat(to_array[i + 1])); yt = y + 15;
+    x = get_lon(parseFloat(to_array[i + 2])); xt = x + 5
     name = to_array[i];
     svg_to = svg_to + `<circle cx="${x}" cy="${y}" r="8" fill="blue" /><text x="${xt}" y="${yt}" fill="blue">${name}</text>`;
     i = i + 3;
@@ -106,8 +110,8 @@ function pilot_takeoffs(pilot_id){document.getElementById("takeoff_info").innerH
             do {
                 if (to_array[i] == grid)
                     {
-                    x = parseInt(to_array[i + 1]); xt = x + 15;
-                    y = parseInt(to_array[i + 2]); yt = y + 5
+                    y = get_lat(parseFloat(to_array[i + 1])); yt = y + 15;
+                    x = get_lon(parseFloat(to_array[i + 2])); xt = x + 5;
                     name = to_array[i] + number_of_starts(personal_start_grids[pilot_id], grid);
                     svg_to = svg_to + `<circle cx="${x}" cy="${y}" r="8" fill="red" /><text x="${xt}" y="${yt}" fill="red">${name}</text>`;
                     }
@@ -117,33 +121,33 @@ function pilot_takeoffs(pilot_id){document.getElementById("takeoff_info").innerH
     document.getElementById("map_svg").innerHTML = svg_to + "</svg>";
     document.getElementById("takeoff_info").innerHTML = "<h3> Takeoffs von: " + pilots[pilot_id] + " </h3>";
     }
-
-function create_rank_table() {
-    // 1. Create a combined list of pilot data objects
-    let pilotData = pilots.map((pilot, index) => {
-        return {
+function create_rank_table(filter = "") {
+    // 1. Map data and filter by name if a search query exists
+    let pilotData = pilots
+        .map((pilot, index) => ({
             name: pilot,
-            originalIndex: index, // Keep track for pilot_takeoffs function
+            originalIndex: index,
             meters: vertical_meters[index],
             uniqueGrids: personal_unique_grids[index],
             flightNum: personal_start_grids[index].split(" ").length - 1
-        };
-    });
+        }))
+        .filter(pilot => pilot.name.toLowerCase().includes(filter));
 
     // 2. Sort by Höhenmeter descending
     pilotData.sort((a, b) => b.meters - a.meters);
 
+    // 3. Build the table
     let t_row = '<table><tr><td><b>Rang</b></td><td><b>Pilot / Pilotin</b></td><td><b>Startplätze</b></td><td><b>Flüge</b></td><td><b>Höhenmeter</b></td><td><b>Take-Offs</b></td></tr>';
-
-    // 3. Use the sorted data to build rows
     pilotData.forEach((pilot, index) => {
         let rank = index + 1;
-        t_row += `<tr onmouseover="pilot_takeoffs(${pilot.originalIndex})">
+        medal = hm_medal(pilot.meters);
+        medal_grids = sp_medal(pilot.uniqueGrids.length);
+        t_row += `<tr onmouseover="pilot_takeoffs(${pilot.originalIndex})" id="rank${pilot.originalIndex}">
             <td>${rank}</td>
             <td>${pilot.name}</td>
-            <td>${pilot.uniqueGrids.length}</td>
+            <td>${pilot.uniqueGrids.length}${medal_grids}</td>
             <td>${pilot.flightNum}</td>
-            <td>${pilot.meters}</td>
+            <td>${pilot.meters}${medal}</td>
             <td>${pilot.uniqueGrids.toString()}</td>
         </tr>`;
     });
@@ -154,6 +158,31 @@ function number_of_starts(startlist, grid) {
     // Split into an array and filter for exact matches
     const matches = startlist.split(' ').filter(item => item === grid);
     return " " + matches.length + "x";
+}
+function pilot_search() {
+    const query = document.getElementById("search_string").value.toLowerCase();
+    create_rank_table(query);
+}
+function hm_medal(hm){
+    medal = ''; link = '';
+    if(hm > 1000){medal = '<img src="' + link + 'capricorn_bronze.svg"/>';}
+    if(hm > 3000){medal = '<img src="' + link + 'capricorn_silver.svg"/>';}
+    if(hm > 3500){medal = '<img src="' + link + 'capricorn_gold.svg"/>';}
+    return medal;
+}
+function sp_medal(sp){
+    medal2 = ''; link = '';
+    if(sp > 0){medal2 = '<img src="' + link + 'medal_bronze.svg"/>';}
+    if(sp > 1){medal2 = '<img src="' + link + 'medal_silver.svg"/>';}
+    if(sp > 3){medal2 = '<img src="' + link + 'medal_gold.svg"/>';}
+    return medal2;
+}
+function get_lat(lat) {
+    return Math.max(Math.min(Math.floor((lat - 47.184082) * -1600 + 250), 1199), 0);
+}
+
+function get_lon(lon) {
+    return Math.max(Math.min(Math.floor((lon - 8.977019) * 1100 + 508), 1599), 0);
 }
 </script>
 </body> </html>
