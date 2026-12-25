@@ -33,13 +33,13 @@ print(takeoffs)
 flights = ''
 row = 0
 while row < len(df_flights):
-    print(df_flights['Datum'][row], df_flights['Startplatz'][row], df_flights['Pilot'][row],
-          df_flights['Höhenmeter'][row])
     flights += df_flights['Datum'][row] + ',' + str(df_flights['Pilot'][row]) + ',' + df_flights['Startplatz'][row] + \
         ',' + str(df_flights['Höhenmeter'][row]) + ','
     row = row + 1
 print(flights)
-
+today = dt.datetime.now()
+status = f"Stand: {today.strftime('%d.%m.%Y - %H:%M')}, {row} Flüge."
+print(status)
 # save takeoff-file
 # path = ''  # test on windows
 path = '/home/solarmanager/takeoff_challenge/'  # for Raspi
@@ -47,9 +47,10 @@ takeoff_file = open(path + 'takeoffs.txt', 'w')
 takeoff_file.write(takeoffs)
 flight_file = open(path + 'flights.txt', 'w')
 flight_file.write(flights)
+status_file = open(path + 'status.txt', 'w')
+status_file.write(status)
 
 # make security-Copy
-today = dt.datetime.now()
 flight_file = open(path + 'flights' + today.strftime("%Y%m%d") + '.txt', 'w')
 flight_file.write(flights)
 takeoff_file.close()
@@ -62,6 +63,8 @@ file0 = open(path + 'takeoffs.txt', 'rb')  # file to send
 session.storbinary('STOR takeoff_challenge/takeoffs.txt', file0)  # send the file
 file0 = open(path + 'flights.txt', 'rb')  # file to send
 session.storbinary('STOR takeoff_challenge/flights.txt', file0)  # send the file
+file0 = open(path + 'status.txt', 'rb')  # file to send
+session.storbinary('STOR takeoff_challenge/status.txt', file0)  # send the file
 file0.close()  # close file and FTP
 session.quit()
 print("files sent to DCZO")

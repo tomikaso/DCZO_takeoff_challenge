@@ -1,10 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-
 <style type="text/css" media="screen">
 
   .km {font-size: 14px; font-weight: bold; color: #314483;}
@@ -32,6 +25,10 @@
 table, td, th, a, p {font-size: 10pt; padding: 4pt;}
 tr { background-color: aliceblue;} tr:not(:first-child):hover {background-color: skyblue;}
 .new{background-color: cornsilk;} a:link {color: darkred; text-decoration: none;}
+.badge-icon {
+  display: inline-block;
+  padding-left: 8px;
+}
 </style>
 <body onload="load_flights()">
 <h1>DCZO-Takeoff-Challenge</h1>
@@ -171,18 +168,16 @@ function get_lon(lon) {
 }
 function hm_medal(hm){
     medal = ''; link = '/images/thomaskamps/takeoff_challenge/';
-    if(hm > 1000){medal = '<img src="' + link + 'capricorn_bronze.svg"/>';}
-    if(hm > 3000){medal = '<img src="' + link + 'capricorn_silver.svg"/>';}
-    if(hm > 3500){medal = '<img src="' + link + 'capricorn_gold.svg"/>';}
+    if(hm > 1000){medal = '<img src="' + link + 'capricorn_bronze.svg" class="badge-icon">';}
+    if(hm > 3000){medal = '<img src="' + link + 'capricorn_silver.svg" class="badge-icon">';}
+    if(hm > 3500){medal = '<img src="' + link + 'capricorn_gold.svg" class="badge-icon">';}
     return medal;
 }
 function sp_medal(sp){
     medal2 = ''; link = '/images/thomaskamps/takeoff_challenge/';
-    if(sp > 0){medal2 = '<img src="' + link + 'medal_bronze.svg"/>';}
-    if(sp > 1){medal2 = '<img src="' + link + 'medal_silver.svg"/>';}
-    if(sp > 3){medal2 = '<img src="' + link + 'medal_gold.svg"/>';}
+    if(sp > 0){medal2 = '<img src="' + link + 'medal_bronze.svg" class="badge-icon">';}
+    if(sp > 1){medal2 = '<img src="' + link + 'medal_silver.svg" class="badge-icon">';}
+    if(sp > 3){medal2 = '<img src="' + link + 'medal_gold.svg" class="badge-icon">';}
     return medal2;
 }
 </script>
-
-</body> </html>
