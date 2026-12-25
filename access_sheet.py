@@ -38,7 +38,7 @@ while row < len(df_flights):
     row = row + 1
 print(flights)
 today = dt.datetime.now()
-status = f"Stand: {today.strftime('%d.%m.%Y - %H:%M')}, {row} Flüge."
+status = f"Stand: {today.strftime('%d.%m.%Y - %H:%M')} Uhr, {row} Flüge."
 print(status)
 # save takeoff-file
 # path = ''  # test on windows
@@ -55,6 +55,7 @@ flight_file = open(path + 'flights' + today.strftime("%Y%m%d") + '.txt', 'w')
 flight_file.write(flights)
 takeoff_file.close()
 flight_file.close()
+status_file.close()
 print("champion ranking created")
 
 # send it to DCZO-webserver
